@@ -11,6 +11,53 @@ checklist from the flagged items.
 - **Front end:** Streamlit MVP. The JSON API also works with a React front end.
 - **Optional AI pass:** Claude reviews clauses the rules miss, when `ANTHROPIC_API_KEY` is set
 
+## Architecture
+
+```text
+                         +---------------------------+
+                        /       Contract users      /|
+                       +---------------------------+ |
+                       | Browser                   | |
+                       +-------------+-------------+/
+                                     |
+                    +----------------+----------------+
+                   /                                  /|
+                  +----------------------------------+ |
+                  |         User interfaces          | |
+                  |                                  | |
+                  | Streamlit UI       REST clients  |/
+                  +--------+-----------------+-------+
+                           |                 |
+                 direct Python call     HTTP /api/*
+                           |                 |
+              +------------v----+   +--------v---------+
+             /  review_document /|  |   FastAPI app   /|
+            +------------------+ |  +----------------+ |
+            | AI review flow   |/   | API + storage   |/
+            +--------+---------+    +-------+--------+
+                     |                      |
+          +----------+-----------+          +------------------+
+         /                      /|                            |
+        +----------------------+ |                  +---------v---------+
+        | Analysis components  | |                 / MongoDB (optional)/|
+        |                      |/                 +-------------------+ |
+        | Rule analyzer        |                   | In-memory fallback|/
+        | PDF text extraction  |                   +------------------+
+        +----------+-----------+
+                   |
+        +----------+-----------+
+       /                      /|
+      +----------------------+ |
+      | Optional Claude API   |/
+      | when API key is set   |
+      +----------------------+
+```
+
+The Streamlit app calls the review flow directly in Python. REST clients call the
+FastAPI endpoints; the API stores its results in MongoDB when configured, or in
+process memory otherwise. The review flow uses the rule analyzer and PDF text
+extraction, with Claude as an optional AI reviewer.
+
 ## Run it
 
 ```bash
