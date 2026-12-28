@@ -11,6 +11,34 @@ checklist from the flagged items.
 - **Front end:** Streamlit MVP. The JSON API also works with a React front end.
 - **Optional AI pass:** Claude reviews clauses the rules miss, when `ANTHROPIC_API_KEY` is set
 
+## Architecture
+
+```text
+       Contract users
+             |
+       +-----+------+
+       |            |
+   Streamlit UI  REST clients
+       |            |
+       |        FastAPI endpoints
+       |            |
+       +-----+------+
+             |
+       review_document
+             |
+    +--------+---------+
+    |                  |
+ Rule analyzer   PDF text extraction
+    |
+ Optional Claude API (when configured)
+
+ Accounts and review history -> SQLite
+```
+
+The Streamlit app calls the review flow directly in Python. REST clients call the
+FastAPI endpoints, which authenticate users and store accounts and review history
+in SQLite. The review flow uses the rule analyzer and PDF text extraction, with
+Claude as an optional AI reviewer.
 ## Run it
 
 ```bash
@@ -64,7 +92,6 @@ freelance agreement. Regenerate them with `python samples/make_samples.py` (need
 ## Version 2
 
 With `ANTHROPIC_API_KEY` set, Claude is the main reviewer and reads PDFs directly, including scans. Quotes are checked against the text layer. Measure accuracy with `python evaluate.py`. No model is 100% accurate.
-
 ## Version 3: sign-in and admin
 
 Run from the project folder:
